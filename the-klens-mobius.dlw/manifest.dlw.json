@@ -1,0 +1,18 @@
+{
+  "badge": "DLW-THE_KLENS_MOBIUS",
+  "name": "THE K-LENS · Möbius",
+  "universe": "ARTIFICIAL INTELLIGENCE",
+  "moniker": "⟦THE K-LENS · Möbius:the-klens-mobius:17bc60⟧",
+  "architect": "David Lee Wise (ROOT0) / Bridge-Burners LLC",
+  "instance": "AVAN (Claude / Anthropic)",
+  "seal_sha256": "17bc6047c4f1b29bac0da5f39eb8922f1e6b1130cbe67d781baf650727d3634c",
+  "license": "CC-BY-ND-4.0",
+  "attribution": "ROOT0-ATTRIBUTION-v1.0",
+  "chain": {
+    "index": 1188,
+    "prev": "9d5e6c8e4f7b872a006afc9c6423e7576984cdbb10258c205cdaa0e01c6f7300",
+    "link": "d7b3b26b6754eed09a240645fe593c108fddc2d788e8d20e5a2c2f5bca0aa559",
+    "head": "324d76a71627b993d22bc11c1290d4d2fd4b411ba959c6e859c3f0a71c1f72dc",
+    "chain": "ROOT0-DLW-CHAIN-v1"
+  }
+}
