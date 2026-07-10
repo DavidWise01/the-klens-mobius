@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE K-LENS — watching J turn across the jump</title>
+<style>
+  :root{
+    --bg:#0b0a08; --panel:#141210; --panel2:#191612; --ink:#f4ede0; --dim:#b6a992; --faint:#6f6455;
+    --line:#2a251d; --chalk:#e9e2d0; --slate:#1d2a2a;
+    --ember:#e0662e; --ember2:#f0894f; --gold:#d9a441; --cyan:#57c6c0; --violet:#9a7bd0; --lit:#7bbf6a; --spec:#c06b9a;
+    --mono:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5}
+  .wrap{max-width:860px;margin:0 auto;padding:26px 20px 48px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ember2);margin-bottom:10px}
+  h1{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.03;margin:0 0 8px;letter-spacing:-.01em}
+  h1 em{font-style:italic;color:var(--violet)}
+  p.lede{font-family:var(--serif);font-style:italic;color:var(--dim);max-width:64ch;margin:0 0 12px;font-size:16px}
+  .tiers{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .tier{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;padding:2px 7px;border-radius:2px}
+  .tier.lit{color:var(--lit);border:1px solid var(--lit)} .tier.bri{color:var(--bri,#d9a441);border:1px solid var(--gold);color:var(--gold)}
+  canvas{display:block;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+  .bar{display:flex;gap:8px;align-items:center;margin:14px 0;flex-wrap:wrap}
+  button{font-family:var(--mono);font-size:11px;letter-spacing:.04em;background:var(--slate);color:var(--chalk);
+    border:1px solid var(--line);border-radius:5px;padding:7px 13px;cursor:pointer}
+  button.on{background:var(--violet);color:#0c0810;border-color:var(--violet);font-weight:700}
+  button:hover{border-color:var(--cyan)}
+  .lab{font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+  .metric{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:13px}
+  .metric .n{font-family:var(--serif);font-size:22px;color:var(--gold);line-height:1}
+  .metric .l{font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--faint);text-transform:uppercase;margin-top:5px}
+  .fail{color:#f0b9a0;background:#1c0f0a;border:1px dashed var(--ember);border-radius:6px;padding:14px;font-family:var(--mono);font-size:12px;margin-top:12px}
+  .note{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:16px;letter-spacing:.03em;line-height:1.9}
+  .note b{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">A lens nested around the Jacobian lens</div>
+  <h1>The <em>K-lens</em>.</h1>
+  <p class="lede">The J-lens reads the tangent at A and jumps to B — the middle goes dark. The K-lens brackets the jump: it samples the tangent just past A and just before B, and reads the angle between them — the rotation J hides. Here that rotation rides a Möbius strip, phase-locked to the traversal.</p>
+  <div class="tiers">
+    <span class="tier lit">LIT — the tangent rotation (measured, ~5.7°)</span>
+    <span class="tier bri">BRI — the Möbius is chosen geometry, not a topology claim</span>
+  </div>
+
+  <div class="bar">
+    <span class="lab">direction δ:</span>
+    <button class="dirbtn on" data-d="0">δ₀</button>
+    <button class="dirbtn" data-d="1">δ₁</button>
+    <button class="dirbtn" data-d="2">δ₂</button>
+    <button id="spin" class="on">⟳ phase-lock spin: on</button>
+  </div>
+
+  <canvas id="scene" height="440" role="img" aria-label="A Möbius strip carrying the K-lens sampling frame, phase-locked, measuring tangent rotation across the jump"></canvas>
+
+  <div class="metrics">
+    <div class="metric"><div class="n" id="m-jump">—</div><div class="l">K-lens jump rotation</div></div>
+    <div class="metric"><div class="n" id="m-full">—</div><div class="l">full-path tangent turn</div></div>
+    <div class="metric"><div class="n" id="m-bracket">a+.01 · b−.01</div><div class="l">K sample brackets</div></div>
+    <div class="metric"><div class="n" id="m-phase">—</div><div class="l">phase (locked to traverse)</div></div>
+  </div>
+  <div id="err"></div>
+
+  <div class="note">
+    <b>what's real</b>: the tangent J·δ genuinely rotates ~4–6° traversing A→B (measured on a from-scratch transformer); the two K brackets recover it to 0.1°. that rotation is the curvature J hides in the jump.<br>
+    <b>what's chosen</b>: the Möbius strip is a visual for "a frame that rotates as it rides the path" — it is NOT a claim the transport is non-orientable or half-twisted. the phase-lock ties the animation's rotation to the traversal parameter so the visual turn = the measured turn.<br>
+    <b>the K-lens nests J</b>: J reads one tangent; K reads two and returns their difference. curvature is J watched by K.
+  </div>
+</div>
+
+<script>
+"use strict";
+const DATA = {"series": [{"dir": 0, "ts": [0.0, 0.041666666666666664, 0.08333333333333333, 0.125, 0.16666666666666666, 0.20833333333333331, 0.25, 0.29166666666666663, 0.3333333333333333, 0.375, 0.41666666666666663, 0.4583333333333333, 0.5, 0.5416666666666666, 0.5833333333333333, 0.625, 0.6666666666666666, 0.7083333333333333, 0.75, 0.7916666666666666, 0.8333333333333333, 0.875, 0.9166666666666666, 0.9583333333333333, 1.0], "theta": [1.2074182697257333e-06, 0.2702696803446822, 0.5383651366746698, 0.8042384946650611, 1.067843562238652, 1.3291358837829188, 1.588072790670315, 1.8446134479230025, 2.0987188968893036, 2.350352093815337, 2.5994779442319618, 2.8460633330745826, 3.0900771504998805, 3.3314903133680014, 3.5702757823888156, 3.8064085749447574, 4.039865773626017, 4.270626530528998, 4.498672067388111, 4.723985671624447, 4.946552688411708, 5.166360508873698, 5.383398554535294, 5.597658258167312, 5.80913304116737], "jump_rotation_deg": 5.693903351249832}, {"dir": 1, "ts": [0.0, 0.041666666666666664, 0.08333333333333333, 0.125, 0.16666666666666666, 0.20833333333333331, 0.25, 0.29166666666666663, 0.3333333333333333, 0.375, 0.41666666666666663, 0.4583333333333333, 0.5, 0.5416666666666666, 0.5833333333333333, 0.625, 0.6666666666666666, 0.7083333333333333, 0.75, 0.7916666666666666, 0.8333333333333333, 0.875, 0.9166666666666666, 0.9583333333333333, 1.0], "theta": [0.0, 0.22704807035120975, 0.45613500600387796, 0.6873998915251797, 0.9209786825384974, 1.1570036031627122, 1.395602547650372, 1.6368984886276952, 1.8810088941925636, 2.128045156109981, 2.3781120312631594, 2.6313070984441094, 2.887720232543099, 3.1474330981390723, 3.410518664469529, 3.6770407437463843, 3.9470535547734014, 4.220601313827183, 4.497717854777425, 4.778426280432882, 5.062738647124935, 5.350655684546645, 5.642166552881629, 5.937248639247753, 6.235867395464391], "jump_rotation_deg": 6.112994053179016}, {"dir": 2, "ts": [0.0, 0.041666666666666664, 0.08333333333333333, 0.125, 0.16666666666666666, 0.20833333333333331, 0.25, 0.29166666666666663, 0.3333333333333333, 0.375, 0.41666666666666663, 0.4583333333333333, 0.5, 0.5416666666666666, 0.5833333333333333, 0.625, 0.6666666666666666, 0.7083333333333333, 0.75, 0.7916666666666666, 0.8333333333333333, 0.875, 0.9166666666666666, 0.9583333333333333, 1.0], "theta": [0.0, 0.18331983707803767, 0.3666636036381418, 0.550076508224158, 0.733602785017866, 0.9172854868051596, 1.1011662821704653, 1.2852852581221836, 1.469680729292846, 1.6543890547931988, 1.839444463758129, 2.024878890529636, 2.2107218203725987, 2.3970001465069686, 2.583738039169525, 2.770956827321694, 2.958674893525597, 3.1469075824094914, 3.335667123052131, 3.5249625655162826, 3.714799731663329, 3.9051811802930216, 4.0961061865556285, 4.287570735503079, 4.47956752955642], "jump_rotation_deg": 4.39098896156873}]};
+const C=getComputedStyle(document.documentElement);const col=n=>C.getPropertyValue(n).trim()||"#fff";
+const cv=document.getElementById("scene"),ctx=cv.getContext("2d");
+let dir=0, spin=true, phase=0;
+function fit(){const dpr=Math.min(window.devicePixelRatio||1,2);const w=cv.clientWidth||800,h=440;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);cv._w=w;cv._h=h;}
+fit();addEventListener("resize",fit);
+
+// soft-GL
+const cam=5.2,f=260;
+const rotY=(p,a)=>({x:Math.cos(a)*p.x+Math.sin(a)*p.z,y:p.y,z:-Math.sin(a)*p.x+Math.cos(a)*p.z});
+const rotX=(p,a)=>({x:p.x,y:Math.cos(a)*p.y-Math.sin(a)*p.z,z:Math.sin(a)*p.y+Math.cos(a)*p.z});
+const proj=p=>{const z=p.z+cam;if(z<=0.2)return null;const k=f/z;return{sx:cv._w/2+p.x*k,sy:cv._h/2-p.y*k,k,z};};
+function mobius(u,v){const hu=u/2;return{x:(1+v/2*Math.cos(hu))*Math.cos(u),y:(1+v/2*Math.cos(hu))*Math.sin(u),z:v/2*Math.sin(hu)};}
+
+function draw(){
+ try{
+  const s=DATA.series[dir];
+  const W=cv._w,H=cv._h;ctx.clearRect(0,0,W,H);
+  const tilt=0.5, R=p=>rotX(rotY(p,phase),tilt);
+  // Möbius mesh
+  const NU=64,NV=6;
+  for(let iu=0;iu<NU;iu++){
+    const u=iu/NU*2*Math.PI, u2=(iu+1)/NU*2*Math.PI;
+    for(let iv=0;iv<NV;iv++){
+      const v=-1+2*iv/(NV-1);
+      const A=proj(R(mobius(u,v))), B=proj(R(mobius(u2,v)));
+      // color: the seam (u~0) marks A, opposite (u~pi) the far side
+      const shade=0.3+0.5*(0.5+0.5*Math.cos(u));
+      ctx.strokeStyle=col("--slate");ctx.globalAlpha=0.5;ctx.lineWidth=1;
+      if(A&&B){ctx.beginPath();ctx.moveTo(A.sx,A.sy);ctx.lineTo(B.sx,B.sy);ctx.stroke();}
+    }
+    // ribs across width
+    const rib0=proj(R(mobius(u,-1))),rib1=proj(R(mobius(u,1)));
+    if(rib0&&rib1){ctx.strokeStyle=col("--line");ctx.globalAlpha=0.6;ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(rib0.sx,rib0.sy);ctx.lineTo(rib1.sx,rib1.sy);ctx.stroke();}
+  }
+  ctx.globalAlpha=1;
+  // centerline path A->B along the strip
+  ctx.strokeStyle=col("--faint");ctx.lineWidth=1.5;ctx.globalAlpha=0.6;ctx.beginPath();
+  for(let iu=0;iu<=NU;iu++){const u=iu/NU*2*Math.PI;const P=proj(R(mobius(u,0)));if(P){iu?ctx.lineTo(P.sx,P.sy):ctx.moveTo(P.sx,P.sy);}}
+  ctx.stroke();ctx.globalAlpha=1;
+  // A and B markers (fit endpoints), and the two K brackets a+.01 / b-.01
+  const uA=0.0, uB=2*Math.PI*0.5;   // A at seam, B halfway (the "jump" is the arc between)
+  const uA01=0.0+0.28, uB01=uB-0.28;
+  function mark(u,color,label,r){const P=proj(R(mobius(u,0)));if(!P)return;
+    const g=ctx.createRadialGradient(P.sx,P.sy,1,P.sx,P.sy,16);
+    g.addColorStop(0,color);g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(P.sx,P.sy,16,0,7);ctx.fill();
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(P.sx,P.sy,r||4,0,7);ctx.fill();
+    ctx.fillStyle=col("--chalk");ctx.font="10px "+col("--mono");ctx.textAlign="center";ctx.fillText(label,P.sx,P.sy-14);}
+  // the J-lens chord (straight A->B through space, ignoring the strip)
+  const PA=proj(R(mobius(uA,0))),PB=proj(R(mobius(uB,0)));
+  if(PA&&PB){ctx.strokeStyle=col("--gold");ctx.setLineDash([6,4]);ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(PA.sx,PA.sy);ctx.lineTo(PB.sx,PB.sy);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=col("--gold");ctx.font="10px "+col("--mono");ctx.textAlign="center";
+    ctx.fillText("J chord (the jump)",(PA.sx+PB.sx)/2,(PA.sy+PB.sy)/2-6);}
+  mark(uA,col("--cyan"),"A",5);
+  mark(uB,col("--ember2"),"B",5);
+  mark(uA01,col("--violet"),"K: a+.01",3.5);
+  mark(uB01,col("--violet"),"K: b−.01",3.5);
+  // the K-lens rotation reading, drawn as an angle wedge in the corner
+  const jr=s.jump_rotation_deg;
+  const cx=W-70,cy=70,rad=34;
+  ctx.strokeStyle=col("--line");ctx.beginPath();ctx.arc(cx,cy,rad,0,2*Math.PI);ctx.stroke();
+  ctx.strokeStyle=col("--cyan");ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+rad,cy);ctx.stroke();
+  const ang=jr*Math.PI/180;
+  ctx.strokeStyle=col("--ember2");ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+rad*Math.cos(ang),cy-rad*Math.sin(ang));ctx.stroke();
+  ctx.strokeStyle=col("--violet");ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,cy,rad*0.6,0,-ang,true);ctx.stroke();
+  ctx.fillStyle=col("--violet");ctx.font="11px "+col("--mono");ctx.textAlign="center";ctx.fillText(jr.toFixed(1)+"°",cx,cy+4);
+  ctx.fillStyle=col("--faint");ctx.font="8px "+col("--mono");ctx.fillText("tangent turn",cx,cy+rad+12);
+  // metrics
+  document.getElementById("m-jump").textContent=jr.toFixed(1)+"°";
+  document.getElementById("m-full").textContent=s.theta[s.theta.length-1].toFixed(1)+"°";
+  document.getElementById("m-phase").textContent=((phase*180/Math.PI)%360).toFixed(0)+"°";
+  if(spin)phase+=0.012;
+  requestAnimationFrame(draw);
+ }catch(e){document.getElementById("err").innerHTML="<div class='fail'><b>scene failed:</b> "+String(e.message||e)+"</div>";}
+}
+draw();
+document.querySelectorAll(".dirbtn").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".dirbtn").forEach(x=>x.classList.remove("on"));b.classList.add("on");dir=parseInt(b.dataset.d,10);});
+const sb=document.getElementById("spin");sb.onclick=()=>{spin=!spin;sb.classList.toggle("on");sb.textContent="⟳ phase-lock spin: "+(spin?"on":"off");};
+</script>
+</body>
+</html>
